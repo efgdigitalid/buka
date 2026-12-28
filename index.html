@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EFG Laporan</title>
+<style>
+html,body{margin:0;height:100%;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:4px;padding:6px;background:#0f172a}
+nav button{flex:1;padding:8px 2px;border:0;border-radius:8px;background:#334155;color:#fff;font-size:12px}
+nav button.on{background:#2563eb}
+iframe{flex:1;width:100%;border:0}
+p{padding:20px}
+</style></head><body>
+<nav></nav>
+<script>
+var id = new URLSearchParams(location.search).get('id') || '';
+var nav = document.querySelector('nav');
+function pesan(t){ nav.remove(); var p=document.createElement('p'); p.textContent=t; document.body.appendChild(p); }
+function buatLink(){
+  nav.remove();
+  var box=document.createElement('div'); box.style.cssText='padding:16px;overflow:auto';
+  box.innerHTML='<h3>Buat link aplikasi</h3><p style="padding:0">Tempel link dari menu 3. Lihat Link Aplikasi (berakhiran /exec).</p>'+
+    '<input id="in" style="width:100%;box-sizing:border-box;padding:10px" placeholder="https://script.google.com/macros/s/.../exec"><div id="out"></div>';
+  document.body.appendChild(box);
+  var out=box.querySelector('#out');
+  box.querySelector('#in').oninput=function(){
+    out.textContent='';
+    var v=this.value.trim(), m=v.match(/^https:\/\/script\.google\.com\/(?:u\/\d+\/)?macros\/(?:u\/\d+\/)?s\/(AKfy[\w-]{20,})\/exec/);
+    if(!m){ if(v) out.textContent='Link belum benar.'; return; }
+    [['salesman','Salesman'],['collection','Collection'],['distribusi','Distribusi'],['supervisor','Supervisor']].forEach(function(x){
+      var link=location.origin+location.pathname+'?id='+m[1]+'#'+x[0];
+      var b=document.createElement('button'); b.textContent='Salin link '+x[1];
+      b.style.cssText='display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:#2563eb;color:#fff';
+      var t=document.createElement('div'); t.textContent=link; t.style.cssText='font-size:12px;word-break:break-all;user-select:all';
+      b.onclick=function(){ navigator.clipboard.writeText(link).then(function(){b.textContent='Tersalin: '+x[1]},function(){b.textContent='Tekan lama link di bawah'}); };
+      out.appendChild(b); out.appendChild(t);
+    });
+  };
+}
+if (!id) buatLink();
+else if (!/^AKfy[\w-]{20,}$/.test(id)) pesan('Link tidak lengkap. Minta link baru ke supervisor.');
+else if (!('credentialless' in HTMLIFrameElement.prototype)) pesan('Buka link ini dengan Google Chrome versi terbaru.');
+else {
+  var f = document.createElement('iframe');
+  f.credentialless = true;
+  f.allow = 'clipboard-write';
+  document.body.appendChild(f);
+  [['salesman','Sales'],['collection','Collection'],['distribusi','Distribusi'],['supervisor','Supervisor']].forEach(function(m){
+    var b=document.createElement('button'); b.textContent=m[1];
+    b.onclick=function(){
+      [].forEach.call(nav.children,function(x){x.className=''}); b.className='on';
+      f.src='https://script.google.com/macros/s/'+id+'/exec?page='+m[0];
+      location.hash=m[0];
+    };
+    nav.appendChild(b);
+    if (location.hash === '#'+m[0]) b.click();
+  });
+  if (!f.src) nav.firstChild.click();
+}
+</script></body></html>
